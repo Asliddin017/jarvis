@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "jarvis",
+  "project_id": "2d1c9595-0768-4871-96fa-4bb1313b3ae6"
+}
