@@ -1,0 +1,25 @@
+NARXLAR EXCEL FAYLINI SHU PAPKAGA QO'YING
+=========================================
+
+JARVIS narxlarni faqat shu "magazin" papkasidagi Excel fayllardan o'qiydi.
+
+1) Excel faylingizni (.xlsx yoki .xls) shu papkaga tashlang.
+   Bir nechta fayl bo'lsa, hammasini tashlang - JARVIS hammasini o'qiydi.
+
+2) Fayl yo'qmi? "namuna" papkasidagi narxlar.xlsx ni shu yerga nusxalang
+   va o'z tovarlaringizni yozing. Har qatorda 4 ta ustun ham to'ldirilsin:
+
+      Guruh   |  Bo'lim   |  Tovar          |  Narx
+      ICHIMLIK|  Gazli suv|  Kola 1.5 litr  |  16000
+
+   Narx - faqat son, so'mda (16000, "16 ming" emas).
+
+3) Ovoz bilan narx o'zgartirish va yangi tovar qo'shish (TAHRIR tugmasi)
+   faqat shu papkadagi "narxlar.xlsx" faylida ishlaydi. Shuning uchun asosiy
+   faylingiz nomi narxlar.xlsx bo'lsin.
+
+Excel'da o'zgartirsangiz, JARVIS yangi narxni darhol ko'radi - qayta
+ishga tushirish shart emas.
+
+Bu papkadagi Excel fayllar GitHub'ga yuklanmaydi: narxlaringiz faqat
+kompyuteringizda qoladi.

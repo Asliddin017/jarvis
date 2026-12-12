@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JARVIS do'kon</title>
+  <style>
+    :root { --bg:#07090f; --card:#10141d; --in:#1a202c; --line:#2a3242; --text:#e6ebf4; --dim:#8b98ad;
+            --green:#22c55e; --red:#f87171; }
+    * { box-sizing:border-box; }
+    html, body { height:100%; margin:0; }
+    body { display:flex; flex-direction:column; background:var(--bg); color:var(--text);
+           font:16px/1.45 system-ui, sans-serif; }
+    [hidden] { display:none !important; }
+    #app { display:flex; flex-direction:column; height:100%; height:100dvh; }
+    header { display:flex; align-items:center; gap:10px; padding:12px 14px 8px; }
+    header b { letter-spacing:4px; }
+    #status { margin-left:auto; font-size:13px; color:var(--dim); }
+    #status.on { color:var(--green); }
+    #status.off { color:var(--red); }
+    button, select, input { font:inherit; color:var(--text); background:var(--in); border:1px solid var(--line);
+                            border-radius:12px; min-height:46px; padding:0 12px; }
+    button { font-weight:700; font-size:14px; }
+    button:disabled, select:disabled, input:disabled { opacity:.45; }
+    button.go { background:var(--green); border-color:var(--green); color:#04130a; }
+    button.hot { color:var(--red); border-color:var(--red); }
+    button.x { min-width:46px; padding:0; }
+    #hush { min-height:36px; font-size:12px; }
+    #bar { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; padding:0 14px 10px; }
+    #bar button { padding:0 4px; font-size:13px; min-height:52px; }
+    main { flex:1; overflow-y:auto; padding:0 14px 10px; display:flex; flex-direction:column; gap:12px; }
+    main > * { flex-shrink:0; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; }
+    .card h2 { margin:0 0 8px; font-size:16px; }
+    .hint { color:var(--dim); font-size:14px; margin-bottom:8px; }
+    .hint.bad { color:var(--red); }
+    .hint.good { color:var(--green); }
+    .row { display:flex; gap:8px; margin-top:12px; }
+    .row button { flex:1; }
+    .item { border-top:1px solid var(--line); padding:10px 0; }
+    .line { display:flex; align-items:center; gap:8px; }
+    .line + .line { margin-top:8px; }
+    .name { flex:1; min-width:0; overflow-wrap:anywhere; }
+    .sum { font-weight:700; white-space:nowrap; }
+    .red { color:var(--red); }
+    .small { color:var(--dim); font-size:14px; }
+    .line input { width:96px; text-align:right; }
+    .line input.qty { width:72px; text-align:center; }
+    .line input.need, select.need { border-color:var(--red); }
+    .line select { min-width:0; }
+    select.wide { width:100%; }
+    #total { font-size:22px; font-weight:700; text-align:right; margin-top:8px; }
+    .ask { border-color:var(--red); }
+    form input { width:100%; margin-bottom:10px; }
+    form label { font-size:14px; color:var(--dim); }
+    #log { display:flex; flex-direction:column; gap:8px; }
+    .msg { max-width:85%; padding:9px 13px; border-radius:14px; background:var(--card); overflow-wrap:anywhere;
+           align-self:flex-start; }
+    .msg.user { align-self:flex-end; background:#16324a; }
+    footer { display:flex; gap:8px; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); }
+    footer input { flex:1; min-width:0; }
+    #mic.rec { background:var(--red); color:#fff; }
+    #mic.ask { animation:ask 1s ease-in-out infinite alternate; }
+    @keyframes ask { to { background:var(--red); color:#fff; } }
+    #pair { margin:auto 14px; }
+    #pair input { text-transform:uppercase; text-align:center; letter-spacing:2px; }
+  </style>
+</head>
+<body>
+  <section id="pair" class="card" hidden>
+    <h2>JARVIS'ga ulanish</h2>
+    <div class="hint" id="pairHint">Kompyuterda ⚙, keyin REMOTE CONTROL'ni bosing va QR kodni skanerlang. Yoki QR ostidagi kodni yozing:</div>
+    <form id="pairForm">
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+      <div class="row"><button class="go">ULANISH</button></div>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header><b>JARVIS</b><span id="status">…</span><button id="hush">■ JIM</button></header>
+    <nav id="bar">
+      <button id="editBtn">TAHRIR</button>
+      <button id="freeBtn">ERKIN SAVOL</button>
+    </nav>
+    <main id="main">
+      <section id="edit" class="card ask" hidden></section>
+      <section id="chek" class="card" hidden></section>
+      <section id="log"></section>
+    </main>
+    <footer>
+      <input id="text" placeholder="JARVIS'ga yozing…" autocomplete="off" maxlength="500">
+      <button id="mic" class="x" title="Ovoz">🎤</button>
+      <button id="send" class="go">YUBOR</button>
+    </footer>
+  </div>
+  <script src="/crypto-js.min.js"></script>
+  <script src="/shop.js"></script>
+</body>
+</html>

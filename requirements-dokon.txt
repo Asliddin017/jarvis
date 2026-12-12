@@ -1,0 +1,41 @@
+# ── JARVIS do'kon — the light install ─────────────────────────────────────────
+# Only what the shop assistant needs: the window, the voice, Gemini Live and
+# the Excel price lists. ornatish.bat installs THIS file.
+#
+# Left out on purpose (≈350 MB): OpenCV, Playwright, the Google API client,
+# yt-dlp, document readers, home-automation and Windows automation libraries.
+# In shop mode none of them is reachable — the tools that use them are not
+# offered to the model — and every one is imported inside a try/except or a
+# function, so their absence never stops the app from starting.
+#
+# For the full general-purpose assistant install requirements.txt instead.
+
+# Window, avatar and HUD — drawn on the CPU, no GPU needed
+PyQt6>=6.6,<7
+numpy>=1.24,<3
+psutil>=5.9,<8
+
+# Microphone and speakers
+sounddevice>=0.4,<1
+
+# Gemini Live — the conversation itself
+google-genai>=2.8.0,<3
+httpx>=0.27,<1
+requests>=2.31,<3
+certifi>=2024.2.2
+
+# The shop's Excel price lists
+openpyxl
+
+# ERKIN SAVOL (free questions): web search that needs no key. Google search
+# through Gemini has no quota on a free key. lxml comes with it.
+ddgs>=9,<10
+
+# Phone as a remote (REMOTE CONTROL button: QR code, same Wi-Fi). In shop
+# mode it has the window's buttons over a channel encrypted with `cryptography`
+# (dashboard/shop_phone.py), which is therefore required. python-multipart is left
+# out on purpose: phone <-> computer file sharing is off in shop mode.
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
+cryptography>=42,<50
+qrcode[pil]>=7,<9
