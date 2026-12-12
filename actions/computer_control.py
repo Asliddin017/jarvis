@@ -1,6 +1,7 @@
 #computer_control.py
 import io
 import json
+import os
 import platform
 import re
 import string
@@ -283,10 +284,13 @@ def _focus_window(title: str) -> str:
 
     if os_name == "windows":
         try:
-            script = f'(New-Object -ComObject WScript.Shell).AppActivate("{title}")'
+            # The title is data, never part of the script: it travels in an
+            # environment variable, so quotes or $(...) in it run nothing.
+            script = '(New-Object -ComObject WScript.Shell).AppActivate($env:JARVIS_FOCUS_TITLE)'
             subprocess.run(
                 ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-                capture_output=True, timeout=5, **_WIN_HIDE,
+                capture_output=True, timeout=5,
+                env={**os.environ, "JARVIS_FOCUS_TITLE": str(title)}, **_WIN_HIDE,
             )
             time.sleep(0.3)
             return f"Focused window: {title}"
@@ -294,13 +298,15 @@ def _focus_window(title: str) -> str:
             return f"focus_window (Windows) failed: {e}"
 
     if os_name == "mac":
-        script = (
-            f'tell application "System Events" to '
-            f'set frontmost of (first process whose name contains "{title}") to true'
-        )
+        # The title is passed as an argument (argv), not written into the script.
         try:
             subprocess.run(
-                ["osascript", "-e", script],
+                ["osascript",
+                 "-e", "on run argv",
+                 "-e", 'tell application "System Events" to set frontmost of '
+                       '(first process whose name contains (item 1 of argv)) to true',
+                 "-e", "end run",
+                 str(title)],
                 capture_output=True, timeout=5,
             )
             time.sleep(0.3)

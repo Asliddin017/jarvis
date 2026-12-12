@@ -250,7 +250,9 @@ Code for {file_path}:"""
         response = model.generate_content(prompt)
         code = _strip_fences(response.text)
 
-        full_path = project_dir / file_path
+        full_path = _inside(project_dir, file_path)
+        if full_path is None:
+            raise ValueError(f"refused to write outside the project: {file_path!r}")
         full_path.parent.mkdir(parents=True, exist_ok=True)
         full_path.write_text(code, encoding="utf-8")
 
@@ -448,7 +450,10 @@ Fixed code for {fix_path}:"""
             response = model.generate_content(prompt)
             fixed = _strip_fences(response.text)
 
-            full_path = project_dir / fix_path
+            full_path = _inside(project_dir, fix_path)
+            if full_path is None:
+                print(f"[DevAgent] refused to write outside the project: {fix_path!r}")
+                continue
             full_path.parent.mkdir(parents=True, exist_ok=True)
             full_path.write_text(fixed, encoding="utf-8")
 
@@ -908,6 +913,13 @@ def _json_object(text: str) -> dict:
     if not isinstance(value, dict):
         raise ValueError(f"no JSON object in the reply: {text[:160]!r}")
     return value
+
+
+def _inside(folder: Path, rel: str) -> Path | None:
+    """Where a model-planned file may be written: inside `folder`, or nowhere."""
+    root = Path(folder).resolve()
+    clean = _safe_rel(root, rel)
+    return root / clean if clean else None
 
 
 def _safe_rel(folder: Path, rel: str) -> str | None:
