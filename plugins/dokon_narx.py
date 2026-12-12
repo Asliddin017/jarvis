@@ -429,6 +429,58 @@ def search(query: str, items: list[Item]) -> list[tuple[float, Item]]:
     return [x for x in scored if x[0] >= top - 0.08]
 
 
+# Below this a name only looks alike by chance ("qizin un" ~ "KIR SOVUN" 0.59);
+# a misheard real name stays above it ("snikirs" ~ "SKICKERS" 0.71).
+_SOUNDS_FLOOR = 0.68
+
+
+def sounds_like(query: str, items: list[Item], n: int = 3) -> list[Item]:
+    """For a query that found nothing: the listed products it may have been,
+    misheard. Whole-name likeness or the usual word score, whichever is higher."""
+    qtoks = [t for t in _loose(query).split() if t not in _STOP]
+    if not qtoks:
+        return []
+    whole = " ".join(qtoks)
+    best: dict[str, tuple[float, Item]] = {}
+    for it in items:
+        if it.price is None or not it.key:
+            continue
+        s = max(difflib.SequenceMatcher(None, whole, it.key).ratio(), _score(qtoks, it))
+        if s >= _SOUNDS_FLOOR and s > best.get(it.name, (0.0, it))[0]:
+            best[it.name] = (s, it)
+    ranked = sorted(best.values(), key=lambda x: -x[0])
+    return [it for _, it in ranked[:n]]
+
+
+# The names go to the model so it hears them right; with very many products
+# the list would cost more on every question than it saves.
+_VOCAB_MAX_CHARS = 12_000
+
+
+def names_for_prompt() -> str:
+    """Every product name in the price list, for the system prompt. Names only:
+    prices must always come from the tool, never from this list."""
+    try:
+        folder = _folder()
+        items = load_items(folder) if folder.is_dir() else []
+    except Exception:
+        return ""
+    names = sorted({it.name for it in items if it.price is not None and it.name})
+    text = ", ".join(names)
+    if not names or len(text) > _VOCAB_MAX_CHARS:
+        return ""
+    return ("[GOODS IN THIS SHOP'S LIST]\n"
+            "The only goods this shop sells. They are here so you hear the BRAND right: "
+            "when a word sounds like one of these names, it is that product. Sizes and "
+            "numbers (kichkina/kotta, 200gr, 1.5) are NOT chosen from here: pass the ones "
+            "you heard, the tool lists the variants. The names are written in Latin or "
+            "Cyrillic as in the Excel file; that says nothing about the language to answer "
+            "in. They carry no prices: say a price only from what the tools return.\n"
+            + text
+            + "\n(End of the names. Answer in the language the user spoke — in this shop "
+              "that is usually Uzbek — never in English just because the names are Latin.)")
+
+
 # ── Output ───────────────────────────────────────────────────────────────────
 
 def _fmt_price(p: int | None) -> str:
@@ -503,6 +555,12 @@ def run(parameters: dict, player=None, session_memory=None) -> str:
 
     hits = search(query, items)
     if not hits:
+        close = sounds_like(query, items)
+        if close:
+            return (f"'{query}' aniq topilmadi — noto'g'ri eshitilgan bo'lishi mumkin. "
+                    "Ro'yxatdagi eng yaqin nomlar:\n" + "\n".join(_line(it) for it in close)
+                    + "\nFoydalanuvchidan so'rang, shulardan birini aytdimi (eng yaqinini "
+                      "ayting). Hech biri bo'lmasa, bu tovar ro'yxatda yo'qligini ayting.")
         return (f"'{query}' narxlar ro'yxatida topilmadi. "
                 "Boshqacha yozilishi bo'lishi mumkin — boshqa nom bilan yana qidiring, "
                 "topilmasa foydalanuvchiga bu tovar ro'yxatda yo'qligini ayting.")

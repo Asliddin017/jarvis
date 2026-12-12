@@ -1597,6 +1597,15 @@ class JarvisLive:
             parts.append(mem_str)
         parts.append(sys_prompt)
         if self._shop_mode:
+            # The product names, so speech is heard as the goods really sold.
+            try:
+                from plugins import dokon_narx
+                vocab = dokon_narx.names_for_prompt()
+            except Exception as e:
+                print(f"[Shop] product names not added: {e}")
+                vocab = ""
+            if vocab:
+                parts.append(vocab)
             # A reconnect in the middle of a customer: the receipt is still on
             # screen, only the conversation has to be told about it.
             from core import dokon_chek
